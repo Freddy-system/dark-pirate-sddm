@@ -22,11 +22,18 @@ Si no ves la categoría "Pantalla de inicio de sesión (SDDM)" instala `sddm-kcm
 
 ###### From other desktop environments
 
-[Descarga el paquete] y extrae en el directorio de temas de SDDM:
+Opción A: clonar desde GitHub
 ```
-$ sudo tar -xzvf ~/Downloads/dark-pirate-sddm.tar.gz -C /usr/share/sddm/themes
+git clone https://github.com/Freddy-system/dark-pirate-sddm.git
+sudo cp -r dark-pirate-sddm /usr/share/sddm/themes/dark-pirate-sddm
 ```
-Esto creará la carpeta "dark-pirate-sddm" dentro de `/usr/share/sddm/themes`.
+
+Opción B: descargar ZIP de GitHub
+```
+# Descarga el ZIP desde el botón "Code → Download ZIP"
+unzip dark-pirate-sddm.zip
+sudo cp -r dark-pirate-sddm /usr/share/sddm/themes/dark-pirate-sddm
+```
 
 Luego edita `/etc/sddm.conf.d/sddm.conf` *(créalo si no existe)*. Puedes tomar como referencia `/usr/lib/sddm/sddm.conf.d/sddm.conf`.
 
