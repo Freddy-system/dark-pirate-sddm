@@ -35,7 +35,7 @@ unzip dark-pirate-sddm.zip
 sudo cp -r dark-pirate-sddm /usr/share/sddm/themes/dark-pirate-sddm
 ```
 
-Luego edita `/etc/sddm.conf.d/sddm.conf` *(créalo si no existe)*. Puedes tomar como referencia `/usr/lib/sddm/sddm.conf.d/sddm.conf`.
+Luego edita `/etc/sddm.conf` *(créalo si no existe)*. Puedes tomar como referencia `/usr/lib/sddm/sddm.conf.d/sddm.conf`.
 
 En la sección `[Theme]` del archivo agrega: `Current=dark-pirate-sddm`. Consulta también la [Arch wiki de SDDM](https://wiki.archlinux.org/index.php/SDDM).
 
