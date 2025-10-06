@@ -1,16 +1,16 @@
 [SddmGreeterTheme]
-Name=Sugar Dark
-Description=The sweetest theme around; Dark!
-Author=Marian Arlt
-Copyright=Copyright (C) 2018 Marian Arlt
+Name=Dark Pirate SDDM
+Description=Dark pirate-styled SDDM login theme
+Author=Freddy Sedano
+Copyright=Copyright (C) 2025 Freddy Sedano
 License=GPL-3.0-or-later
 Type=sddm-theme
-Version=1.2
-Website=https://github.com/MarianArlt/sddm-sugar-dark
-Screenshot=Preview.png
+Version=1.0
+Website=https://github.com/Freddy-system
+Screenshot=login-preview.png
 MainScript=Main.qml
 ConfigFile=theme.conf
 TranslationsDirectory=translations
-Email=marianarlt@icloud.com
-Theme-Id=sugar-dark
+Email=freddy.sc.dev@gmail.com
+Theme-Id=dark-pirate-sddm
 Theme-API=2.11

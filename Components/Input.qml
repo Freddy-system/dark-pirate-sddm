@@ -28,6 +28,8 @@ Column {
 
     property Control exposeLogin: loginButton
     property bool failed
+    property color mainColor: config.MainColor ? config.MainColor : root.palette.highlight
+    property color accentColor: config.AccentColor ? config.AccentColor : root.palette.text
 
     // USERNAME INPUT
     Item {
@@ -37,14 +39,30 @@ Column {
         width: parent.width / 2
         anchors.horizontalCenter: parent.horizontalCenter
 
+        Rectangle {
+            id: userSelectContainer
+            anchors.fill: parent
+            anchors.margins: 0
+            radius: config.RoundCorners || 0
+            color: "transparent"
+            border.color: mainColor
+            border.width: config.HideUserList != "true" ? 1 : 0
+            visible: config.HideUserList != "true"
+            z: 1
+        }
+
         ComboBox {
 
-            id: selectUser
-
-            width: parent.height
+            id: selectUser 
+            width: parent.width
             height: parent.height
             anchors.left: parent.left
             z: 2
+            visible: config.HideUserList != "true"
+            leftPadding: usernameIcon.width + (selectUser.height * 0.25)
+            rightPadding: selectUser.height * 0.25
+            font.bold: true
+            font.pointSize: root.font.pointSize * 1.2
 
             model: userModel
             currentIndex: model.lastIndex
@@ -54,20 +72,38 @@ Column {
                 username.text = currentText
             }
 
+            contentItem: Item {
+                anchors.fill: parent
+                clip: true
+                Text {
+                    text: selectUser.currentText
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: selectUser.leftPadding
+                    elide: Text.ElideRight
+                    font.pointSize: root.font.pointSize * 1.2
+                    font.bold: true
+                    color: accentColor
+                }
+            }
+
             delegate: ItemDelegate {
+                padding: 8
                 width: parent.width
                 anchors.horizontalCenter: parent.horizontalCenter
                 contentItem: Text {
                     text: model.realName != "" ? model.realName : model.name
-                    font.pointSize: root.font.pointSize * 0.8
-                    font.capitalization: Font.Capitalize
-                    color: selectUser.highlightedIndex === index ? "#444" : root.palette.highlight
+                    font.pointSize: root.font.pointSize * 1.0
+                    font.bold: true
+                    font.capitalization: Font.Capitalize 
+                    color: accentColor  
                     verticalAlignment: Text.AlignVCenter
                     horizontalAlignment: Text.AlignHCenter
                 }
                 highlighted: parent.highlightedIndex === index
                 background: Rectangle {
-                    color: selectUser.highlightedIndex === index ? root.palette.highlight : "transparent"
+                    radius: height / 2  
+                    color: selectUser.highlightedIndex === index ? Qt.darker(mainColor, 1.6) : "transparent"
                 }
             }
 
@@ -81,13 +117,15 @@ Column {
                     icon.height: parent.height * 0.25
                     icon.width: parent.height * 0.25
                     enabled: false
-                    icon.color: root.palette.text
+                    icon.color: accentColor
                     icon.source: Qt.resolvedUrl("../Assets/User.svgz")
             }
 
             background: Rectangle {
                 color: "transparent"
                 border.color: "transparent"
+                border.width: 0
+                radius: 0
             }
 
             popup: Popup {
@@ -107,7 +145,8 @@ Column {
 
                 background: Rectangle {
                     radius: config.RoundCorners / 2
-                    color: "#444"
+                    color: mainColor
+                    opacity: 0.6
                     layer.enabled: true
                     layer.effect: DropShadow {
                         transparentBorder: true
@@ -131,7 +170,7 @@ Column {
                     when: selectUser.down
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: Qt.lighter(root.palette.highlight, 1.1)
+                        icon.color: accentColor
                     }
                 },
                 State {
@@ -139,7 +178,7 @@ Column {
                     when: selectUser.hovered
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: Qt.lighter(root.palette.highlight, 1.2)
+                        icon.color: accentColor
                     }
                 },
                 State {
@@ -147,7 +186,7 @@ Column {
                     when: selectUser.visualFocus
                     PropertyChanges {
                         target: usernameIcon
-                        icon.color: root.palette.highlight
+                        icon.color: accentColor
                     }
                 }
             ]
@@ -165,18 +204,21 @@ Column {
 
         TextField {
             id: username
-            text: config.ForceLastUser == "true" ? selectUser.currentText : null
+            text: config.HideUserList != "true" ? selectUser.currentText : (config.ForceLastUser == "true" ? selectUser.currentText : null)
             font.capitalization: Font.Capitalize
             anchors.centerIn: parent
+            font.pointSize: root.font.pointSize * 1.2
+            font.bold: true
             height: root.font.pointSize * 3
             width: parent.width
             placeholderText: config.TranslateUsernamePlaceholder || textConstants.userName
             selectByMouse: true
-            horizontalAlignment: TextInput.AlignHCenter
+            horizontalAlignment: TextInput.AlignLeft
             renderType: Text.QtRendering
+            visible: config.HideUserList == "true"
             background: Rectangle {
                 color: "transparent"
-                border.color: root.palette.text
+                border.color: mainColor
                 border.width: parent.activeFocus ? 2 : 1
                 radius: config.RoundCorners || 0
             }
@@ -190,16 +232,21 @@ Column {
                     when: username.activeFocus
                     PropertyChanges {
                         target: username.background
-                        border.color: root.palette.highlight
+                        border.color: mainColor
                     }
                     PropertyChanges {
                         target: username
-                        color: root.palette.highlight
+                        color: mainColor
                     }
                 }
             ]
         }
 
+    }
+
+    Item {
+        height: root.font.pointSize
+        width: 1
     }
 
     // PASSWORD INPUT
@@ -208,25 +255,55 @@ Column {
         height: root.font.pointSize * 4.5
         width: parent.width / 2
         anchors.horizontalCenter: parent.horizontalCenter
+        
+        Rectangle {
+            id: passwordContainer
+            anchors.fill: parent
+            radius: config.RoundCorners || 0
+            color: "transparent"
+            border.color: mainColor
+            border.width: 1
+            z: 1
+        }
+
+        Button {
+            id: passwordIcon
+            width: passwordField.height * 0.8
+            height: parent.height
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: passwordField.height * 0.125
+            icon.height: parent.height * 0.25
+            icon.width: parent.height * 0.25
+            enabled: false
+            icon.color: password.color
+            icon.source: Qt.resolvedUrl("../Assets/Lock.svg")
+            z: 2
+        }
 
         TextField {
             id: password
             anchors.centerIn: parent
+            font.pointSize: root.font.pointSize * 1.2
+            font.bold: true
             height: root.font.pointSize * 3
             width: parent.width
             focus: config.ForcePasswordFocus == "true" ? true : false
             selectByMouse: true
             echoMode: revealSecret.checked ? TextInput.Normal : TextInput.Password
             placeholderText: config.TranslatePasswordPlaceholder || textConstants.password
-            horizontalAlignment: TextInput.AlignHCenter
+            horizontalAlignment: TextInput.AlignLeft
             passwordCharacter: "•"
             passwordMaskDelay: config.ForceHideCompletePassword == "true" ? undefined : 1000
             renderType: Text.QtRendering
+            leftPadding: passwordIcon.width + (passwordField.height * 0.25)
+            rightPadding: password.height * 0.25
+            color: accentColor
             background: Rectangle {
                 color: "transparent"
-                border.color: root.palette.text
-                border.width: parent.activeFocus ? 2 : 1
-                radius: config.RoundCorners || 0
+                border.color: "transparent"
+                border.width: 0
+                radius: 0
             }
             Keys.onReturnPressed: loginButton.clicked()
             KeyNavigation.down: revealSecret
@@ -238,11 +315,11 @@ Column {
                 when: password.activeFocus
                 PropertyChanges {
                     target: password.background
-                    border.color: root.palette.highlight
+                    border.color: mainColor
                 }
                 PropertyChanges {
                     target: password
-                    color: root.palette.highlight
+                    color: mainColor
                 }
             }
         ]
@@ -273,19 +350,19 @@ Column {
                 id: indicator
                 anchors.left: parent.left
                 anchors.top: parent.top
-                anchors.topMargin: 3
+                anchors.topMargin: 5
                 anchors.leftMargin: 4
                 implicitHeight: root.font.pointSize
                 implicitWidth: root.font.pointSize
                 color: "transparent"
-                border.color: root.palette.text
+                border.color: accentColor
                 border.width: parent.visualFocus ? 2 : 1
                 Rectangle {
                     id: dot
                     anchors.centerIn: parent
                     implicitHeight: parent.width - 6
                     implicitWidth: parent.width - 6
-                    color: root.palette.text
+                    color: accentColor
                     opacity: revealSecret.checked ? 1 : 0
                 }
             }
@@ -297,9 +374,10 @@ Column {
                 anchors.verticalCenterOffset: 0
                 horizontalAlignment: Text.AlignLeft
                 anchors.left: indicator.right
+                anchors.topMargin: 8
                 anchors.leftMargin: indicator.width / 2
                 font.pointSize: root.font.pointSize * 0.8
-                color: root.palette.text
+                color: accentColor
             }
 
             Keys.onReturnPressed: toggle()
@@ -308,7 +386,7 @@ Column {
             background: Rectangle {
                 color: "transparent"
                 border.width: parent.visualFocus ? 1 : 0
-                border.color: parent.visualFocus ? root.palette.text : "transparent"
+                border.color: parent.visualFocus ? accentColor : "transparent"
                 height: parent.visualFocus ? 2 : 0
                 width: (indicator.width + indicatorLabel.contentWidth + indicatorLabel.anchors.leftMargin + 2)
                 anchors.top: indicatorLabel.bottom
@@ -324,19 +402,19 @@ Column {
                 when: revealSecret.down
                 PropertyChanges {
                     target: revealSecret.contentItem
-                    color: Qt.darker(root.palette.highlight, 1.1)
+                    color: Qt.darker(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: dot
-                    color: Qt.darker(root.palette.highlight, 1.1)
+                    color: Qt.darker(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: indicator
-                    border.color: Qt.darker(root.palette.highlight, 1.1)
+                    border.color: Qt.darker(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: revealSecret.background
-                    border.color: Qt.darker(root.palette.highlight, 1.1)
+                    border.color: Qt.darker(mainColor, 1.1)
                 }
             },
             State {
@@ -344,19 +422,19 @@ Column {
                 when: revealSecret.hovered
                 PropertyChanges {
                     target: indicatorLabel
-                    color: Qt.lighter(root.palette.highlight, 1.1)
+                    color: Qt.lighter(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: indicator
-                    border.color: Qt.lighter(root.palette.highlight, 1.1)
+                    border.color: Qt.lighter(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: dot
-                    color: Qt.lighter(root.palette.highlight, 1.1)
+                    color: Qt.lighter(mainColor, 1.1)
                 }
                 PropertyChanges {
                     target: revealSecret.background
-                    border.color: Qt.lighter(root.palette.highlight, 1.1)
+                    border.color: Qt.lighter(mainColor, 1.1)
                 }
             },
             State {
@@ -364,19 +442,19 @@ Column {
                 when: revealSecret.visualFocus
                 PropertyChanges {
                     target: indicatorLabel
-                    color: root.palette.highlight
+                    color: mainColor
                 }
                 PropertyChanges {
                     target: indicator
-                    border.color: root.palette.highlight
+                    border.color: mainColor
                 }
                 PropertyChanges {
                     target: dot
-                    color: root.palette.highlight
+                    color: mainColor
                 }
                 PropertyChanges {
                     target: revealSecret.background
-                    border.color: root.palette.highlight
+                    border.color: mainColor
                 }
             }
         ]
@@ -404,7 +482,7 @@ Column {
             horizontalAlignment: Text.AlignHCenter
             font.pointSize: root.font.pointSize * 0.8
             font.italic: true
-            color: root.palette.text
+            color: accentColor
             opacity: 0
             states: [
                 State {
@@ -453,16 +531,16 @@ Column {
 
             contentItem: Text {
                 text: parent.text
-                color: "#444"
+                color: Qt.darker(accentColor, 1.6)
                 font.pointSize: root.font.pointSize
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                opacity: 0.5
+                opacity: 0.85
             }
 
             background: Rectangle {
                 id: buttonBackground
-                color: "white"
+                color: accentColor
                 opacity: 0.2
                 radius: config.RoundCorners || 0
             }
@@ -473,12 +551,12 @@ Column {
                     when: loginButton.down
                     PropertyChanges {
                         target: buttonBackground
-                        color: Qt.darker(root.palette.highlight, 1.1)
+                        color: Qt.darker(mainColor, 1.1)
                         opacity: 1
                     }
                     PropertyChanges {
                         target: loginButton.contentItem
-                        color: "#444"
+                        color: Qt.darker(accentColor, 1.6)
                     }
                 },
                 State {
@@ -486,13 +564,13 @@ Column {
                     when: loginButton.hovered
                     PropertyChanges {
                         target: buttonBackground
-                        color: root.palette.highlight
+                        color: mainColor
                         opacity: 1
                     }
                     PropertyChanges {
                         target: loginButton.contentItem
                         opacity: 1
-                        color: "#444"
+                        color: Qt.darker(accentColor, 1.6)
                     }
                 },
                 State {
@@ -500,13 +578,27 @@ Column {
                     when: loginButton.visualFocus
                     PropertyChanges {
                         target: buttonBackground
-                        color: root.palette.highlight
+                        color: mainColor
                         opacity: 1
                     }
                     PropertyChanges {
                         target: loginButton.contentItem
                         opacity: 1
-                        color: "#444"
+                        color: Qt.darker(accentColor, 1.6)
+                    }
+                },
+                State {
+                    name: "disabled"
+                    when: !loginButton.enabled
+                    PropertyChanges {
+                        target: buttonBackground
+                        color: mainColor
+                        opacity: 0.5
+                    }
+                    PropertyChanges {
+                        target: loginButton.contentItem
+                        opacity: 0.95
+                        color: accentColor
                     }
                 },
                 State {
@@ -514,7 +606,7 @@ Column {
                     when: loginButton.enabled
                     PropertyChanges {
                         target: buttonBackground;
-                        color: root.palette.text;
+                        color: accentColor;
                         opacity: 1
                     }
                     PropertyChanges {
